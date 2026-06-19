@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J-POP作曲テンプレ for Logic Pro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=DM+Sans:wght@400;700;900&display=swap');
+  :root {
+    --bg: #0d0d1a; --card: #13132a; --border: #252545;
+    --accent: #ff6b9d; --accent2: #5b8dee; --accent3: #ffd166;
+    --text: #f0eeff; --muted: #6b6b9a; --glow: rgba(255,107,157,0.2); --glow2: rgba(91,141,238,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  .hero { position: relative; text-align: center; padding: 60px 20px 48px; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,107,157,.3) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(91,141,238,.2) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(255,209,102,.15) 0%, transparent 60%);
+    pointer-events: none; }
+  .hero-eyebrow { font-family: 'DM Sans', sans-serif; font-size: .7rem; letter-spacing: .22em; color: var(--accent2); text-transform: uppercase; margin-bottom: 14px; }
+  .hero h1 { font-family: 'DM Sans', sans-serif; font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 900; line-height: 1.15; margin-bottom: 16px;
+    background: linear-gradient(135deg, #ff6b9d 0%, #c77dff 50%, #5b8dee 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { color: var(--muted); font-size: .95rem; max-width: 480px; margin: 0 auto; line-height: 1.8; }
+  .badge-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .badge { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 4px 14px; font-size: .75rem; color: var(--accent3); }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  .sec-title { font-family: 'DM Sans', sans-serif; font-size: .65rem; letter-spacing: .2em; color: var(--accent); text-transform: uppercase; margin: 40px 0 16px; display: flex; align-items: center; gap: 10px; }
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+  .param-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .param-table th { text-align: left; padding: 10px 14px; color: var(--accent2); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .param-table td { padding: 10px 14px; border-bottom: 1px solid rgba(37,37,69,.7); vertical-align: top; }
+  .param-table tr:last-child td { border-bottom: none; }
+  .param-table td:first-child { color: var(--text); font-weight: 700; width: 130px; }
+  .param-table td:nth-child(2) { color: var(--accent); }
+  .param-table td:nth-child(3) { color: var(--muted); font-size: .8rem; }
+
+  /* 構成タイムライン */
+  .timeline { display: flex; flex-direction: column; gap: 6px; }
+  .tl-row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: stretch; }
+  .tl-label { font-family: 'DM Sans', sans-serif; font-size: .72rem; font-weight: 700; color: var(--muted); text-align: right; padding-top: 12px; }
+  .tl-block {
+    border-radius: 10px; padding: 10px 14px; border: 1px solid var(--border);
+    background: var(--card); transition: border-color .2s;
+  }
+  .tl-block:hover { border-color: var(--accent); }
+  .tl-block.pink { border-color: rgba(255,107,157,.4); background: rgba(255,107,157,.06); }
+  .tl-block.blue { border-color: rgba(91,141,238,.4); background: rgba(91,141,238,.06); }
+  .tl-block.gold { border-color: rgba(255,209,102,.4); background: rgba(255,209,102,.06); }
+  .tl-name { font-weight: 700; font-size: .85rem; margin-bottom: 3px; }
+  .tl-name.pink { color: var(--accent); }
+  .tl-name.blue { color: var(--accent2); }
+  .tl-name.gold { color: var(--accent3); }
+  .tl-desc { font-size: .75rem; color: var(--muted); }
+  .tl-bars { font-size: .68rem; color: var(--muted); margin-top: 4px; background: rgba(255,255,255,.04); display: inline-block; padding: 2px 8px; border-radius: 4px; }
+
+  /* コード進行 */
+  .prog-list { display: flex; flex-direction: column; gap: 10px; }
+  .prog-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; transition: border-color .2s; }
+  .prog-item:hover { border-color: var(--accent); }
+  .prog-name { font-size: .7rem; color: var(--accent2); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+  .prog-chords { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .prog-chord { background: rgba(255,107,157,.1); border: 1px solid rgba(255,107,157,.3); border-radius: 8px; padding: 5px 14px; font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 700; color: var(--accent); }
+  .prog-chord.blue { background: rgba(91,141,238,.1); border-color: rgba(91,141,238,.3); color: var(--accent2); }
+  .prog-chord.gold { background: rgba(255,209,102,.1); border-color: rgba(255,209,102,.3); color: var(--accent3); }
+  .prog-arrow { color: var(--muted); font-size: .9rem; }
+  .prog-scene { font-size: .78rem; color: var(--muted); margin-top: 8px; }
+  .prog-tip { margin-top: 8px; background: rgba(91,141,238,.08); border-left: 2px solid var(--accent2); padding: 6px 12px; border-radius: 0 6px 6px 0; font-size: .78rem; color: var(--accent2); }
+
+  /* 音源パレット */
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+  .palette-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; transition: all .2s; }
+  .palette-card:hover { border-color: var(--accent); box-shadow: 0 0 12px var(--glow); }
+  .palette-cat { font-size: .65rem; color: var(--accent3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+  .palette-name { font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+  .palette-logic { font-size: .72rem; color: var(--muted); line-height: 1.6; }
+
+  /* J-POP特有テク */
+  .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .tech-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: all .2s; }
+  .tech-card:hover { border-color: var(--accent2); box-shadow: 0 0 12px var(--glow2); }
+  .tech-icon { font-size: 1.4rem; margin-bottom: 8px; }
+  .tech-name { font-weight: 700; font-size: .9rem; margin-bottom: 6px; color: var(--accent); }
+  .tech-desc { font-size: .78rem; color: var(--muted); line-height: 1.6; }
+  .tech-how { font-size: .73rem; color: var(--accent2); margin-top: 6px; }
+
+  /* ステップ */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step { display: grid; grid-template-columns: 48px 1fr; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+  .step:hover { border-color: var(--accent); box-shadow: 0 0 16px var(--glow); }
+  .step-num { background: linear-gradient(180deg, var(--accent) 0%, #c77dff 100%); display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 900; color: #fff; min-height: 56px; }
+  .step-body { padding: 14px 18px; }
+  .step-label { font-size: .7rem; color: var(--accent2); letter-spacing: .1em; margin-bottom: 4px; text-transform: uppercase; }
+  .step-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .step-desc { font-size: .83rem; color: var(--muted); line-height: 1.65; }
+  .step-tip { margin-top: 8px; background: rgba(255,107,157,.07); border-left: 2px solid var(--accent); padding: 6px 12px; border-radius: 0 6px 6px 0; font-size: .78rem; color: var(--accent); }
+
+  /* スケール */
+  .scale-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .scale-note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; text-align: center; min-width: 58px; transition: all .2s; }
+  .scale-note:hover { border-color: var(--accent); }
+  .scale-note.root { border-color: var(--accent); background: rgba(255,107,157,.1); }
+  .scale-note-name { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+  .scale-note-jp { font-size: .65rem; color: var(--muted); margin-top: 2px; }
+  .scale-note-feel { font-size: .6rem; color: var(--accent2); margin-top: 4px; }
+
+  /* チェックリスト */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: border-color .2s; user-select: none; }
+  .check-item:hover { border-color: var(--accent); }
+  .check-item.done { opacity: .45; }
+  .check-item.done .check-box { background: var(--accent); border-color: var(--accent); }
+  .check-item.done .check-box::after { opacity: 1; }
+  .check-box { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 6px; flex-shrink: 0; margin-top: 1px; position: relative; transition: all .2s; }
+  .check-box::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .75rem; color: #fff; opacity: 0; transition: opacity .2s; }
+  .check-text { font-size: .85rem; line-height: 1.55; }
+
+  /* 比較表 */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: .82rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .compare-table th { padding: 10px 14px; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .compare-table th:nth-child(1) { color: var(--muted); text-align: left; }
+  .compare-table th:nth-child(2) { color: var(--accent); }
+  .compare-table th:nth-child(3) { color: #7eb8a4; }
+  .compare-table th:nth-child(4) { color: #a78bfa; }
+  .compare-table td { padding: 9px 14px; border-bottom: 1px solid rgba(37,37,69,.5); text-align: center; }
+  .compare-table td:first-child { text-align: left; color: var(--muted); font-size: .78rem; }
+  .compare-table tr:last-child td { border-bottom: none; }
+
+  .footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size: .75rem; border-top: 1px solid var(--border); margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <p class="hero-eyebrow">Logic Pro × 作曲テンプレ vol.3</p>
+  <h1>J-POP<br>SONGCRAFT</h1>
+  <p>Aメロ・Bメロ・サビの「起承転結」が全て。<br>コード進行さえ覚えれば、あとは感情を乗せるだけ。</p>
+  <div class="badge-row">
+    <span class="badge">中高大学生向け</span>
+    <span class="badge">Logic Pro</span>
+    <span class="badge">思考停止OK</span>
+    <span class="badge">J-POP</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ジャンル比較 -->
+  <div class="sec-title">3ジャンル比較表</div>
+  <table class="compare-table">
+    <thead><tr>
+      <th>項目</th>
+      <th>J-POP ←今ここ</th>
+      <th>LoFi</th>
+      <th>アニソン</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>BPM</td><td style="color:var(--accent);font-weight:700;">120〜130</td><td>80</td><td>172</td></tr>
+      <tr><td>キー</td><td style="color:var(--accent);font-weight:700;">C major</td><td>F major</td><td>A minor</td></tr>
+      <tr><td>コード</td><td style="color:var(--accent);font-weight:700;">4和音・転調あり</td><td>7thコード</td><td>3和音</td></tr>
+      <tr><td>山場</td><td style="color:var(--accent);font-weight:700;">サビ重視</td><td>なし</td><td>サビ重視</td></tr>
+      <tr><td>難易度</td><td style="color:var(--accent);font-weight:700;">★★★</td><td>★★</td><td>★★</td></tr>
+    </tbody>
+  </table>
+
+  <!-- STEP 1 -->
+  <div class="sec-title">STEP 01 ― まず設定する</div>
+  <table class="param-table" style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+    <thead><tr><th>パラメータ</th><th>おすすめ値</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>BPM</td><td>125</td><td>J-POPの王道テンポ。速すぎず遅すぎない</td></tr>
+      <tr><td>キー</td><td>C major（Cメジャー）</td><td>一番シンプル。黒鍵をほぼ使わない</td></tr>
+      <tr><td>拍子</td><td>4/4</td><td>これ以外にしない</td></tr>
+      <tr><td>グリッド</td><td>1/16（16分音符）</td><td>細かいリズムを打ち込める</td></tr>
+    </tbody>
+  </table>
+
+  <!-- STEP 2 -->
+  <div class="sec-title">STEP 02 ― J-POPの黄金構成</div>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;">この順番が「J-POPらしさ」の正体。サビを一番盛り上げることだけ意識する。</p>
+
+  <div class="timeline">
+    <div class="tl-row">
+      <div class="tl-label">0:00</div>
+      <div class="tl-block"><div class="tl-name">イントロ</div><div class="tl-desc">サビのメロディーをちらっと見せる。聴く人を引き込む</div><span class="tl-bars">8小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">0:14</div>
+      <div class="tl-block blue"><div class="tl-name blue">Aメロ</div><div class="tl-desc">静かに始まる。歌詞で世界観を作る</div><span class="tl-bars">8小節 × 2 = 16小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">0:41</div>
+      <div class="tl-block"><div class="tl-name">Bメロ</div><div class="tl-desc">少し盛り上げる。サビへの「助走」</div><span class="tl-bars">8小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">0:55</div>
+      <div class="tl-block pink"><div class="tl-name pink">★ サビ（一番大事）</div><div class="tl-desc">全力。ここが曲の「顔」。メロディーも音数も最大に</div><span class="tl-bars">16小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">1:22</div>
+      <div class="tl-block blue"><div class="tl-name blue">Aメロ2</div><div class="tl-desc">歌詞を変えて繰り返す。少し音を足してもいい</div><span class="tl-bars">16小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">1:49</div>
+      <div class="tl-block"><div class="tl-name">Bメロ2</div><div class="tl-desc">同じでOK</div><span class="tl-bars">8小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">2:03</div>
+      <div class="tl-block pink"><div class="tl-name pink">★ サビ2</div><div class="tl-desc">コピペでOK。ここで一旦盛り上がる</div><span class="tl-bars">16小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">2:30</div>
+      <div class="tl-block gold"><div class="tl-name gold">大サビ（落ちサビ→転調）</div><div class="tl-desc">ドラム抜いて静かに→半音上げて転調→全力で終わる。ここが一番エモい</div><span class="tl-bars">8 + 16小節</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">3:10</div>
+      <div class="tl-block"><div class="tl-name">アウトロ</div><div class="tl-desc">サビを繰り返しながらフェードアウト</div><span class="tl-bars">8小節</span></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="sec-title">STEP 03 ― コード進行（J-POPの王道）</div>
+
+  <div class="prog-list">
+    <div class="prog-item">
+      <div class="prog-name">⭐ Aメロ ― 安心感のある定番進行</div>
+      <div class="prog-chords">
+        <span class="prog-chord">C</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">Am</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">F</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">G</span>
+      </div>
+      <div class="prog-scene">🎵 「カノン進行」の亜種。J-POPの7割はこれ系。まず覚えるべき進行</div>
+    </div>
+
+    <div class="prog-item">
+      <div class="prog-name">🎵 Bメロ ― テンションを高める</div>
+      <div class="prog-chords">
+        <span class="prog-chord">Am</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">Em</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">F</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">G</span>
+      </div>
+      <div class="prog-tip">最後のGでドラムを一瞬止める（タメを作る）とサビへの期待感が爆上がり</div>
+    </div>
+
+    <div class="prog-item" style="border-color:rgba(255,107,157,.5);box-shadow:0 0 16px var(--glow);">
+      <div class="prog-name">⭐⭐ サビ ― 感情が爆発する進行</div>
+      <div class="prog-chords">
+        <span class="prog-chord">F</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">G</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">Em</span><span class="prog-arrow">→</span>
+        <span class="prog-chord">Am</span>
+      </div>
+      <div class="prog-scene">🎵 J-POPサビの超定番「F→G→Em→Am」。感動系・青春系全部これ</div>
+    </div>
+
+    <div class="prog-item" style="border-color:rgba(255,209,102,.4);">
+      <div class="prog-name">✨ 大サビ転調 ― 半音上げるだけで別世界</div>
+      <div class="prog-chords">
+        <span class="prog-chord blue">F#</span><span class="prog-arrow">→</span>
+        <span class="prog-chord blue">G#</span><span class="prog-arrow">→</span>
+        <span class="prog-chord blue">Fm</span><span class="prog-arrow">→</span>
+        <span class="prog-chord blue">A#m</span>
+      </div>
+      <div class="prog-tip">大サビ直前にピッチを+1（半音）上げるだけ。Logic ProのTransposeで一発変換できる</div>
+      <div class="prog-scene">🎵 転調した瞬間の「うわっ上がった！」感が感動を生む</div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="sec-title">STEP 04 ― Logic Proで使う音源</div>
+  <div class="palette-grid">
+    <div class="palette-card"><div class="palette-cat">🥁 ドラム</div><div class="palette-name">Drummer</div><div class="palette-logic">スタイル：「Pop」<br>自動生成でOK。<br>サビで「+」ボタンで盛り上げる</div></div>
+    <div class="palette-card"><div class="palette-cat">🎸 ベース</div><div class="palette-name">Bass Amp Designer</div><div class="palette-logic">プリセット：<br>「Clean Bass」<br>コードのルート音を弾く</div></div>
+    <div class="palette-card"><div class="palette-cat">🎹 ピアノ</div><div class="palette-name">Steinway Grand Piano</div><div class="palette-logic">プリセット：<br>「Concert Grand」<br>Aメロ・Bメロの主役</div></div>
+    <div class="palette-card"><div class="palette-cat">🎸 ギター</div><div class="palette-name">Guitar Amp Designer</div><div class="palette-logic">プリセット：<br>「Clean Chorus」<br>サビで加えると一気にJ-POPっぽくなる</div></div>
+    <div class="palette-card"><div class="palette-cat">🎻 ストリングス</div><div class="palette-name">Studio Strings</div><div class="palette-logic">プリセット：<br>「Ensemble Strings」<br>大サビで追加。泣ける</div></div>
+    <div class="palette-card"><div class="palette-cat">✨ シンセ</div><div class="palette-name">Retro Synth</div><div class="palette-logic">プリセット：<br>「Bright Pad」<br>サビの裏で薄く鳴らす</div></div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="sec-title">STEP 05 ― J-POPっぽくするテクニック</div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-icon">🔇</div>
+      <div class="tech-name">サビ前の「タメ」</div>
+      <div class="tech-desc">Bメロ最後の小節でドラムを止める</div>
+      <div class="tech-how">→ その小節だけDrummerをミュートする。サビの爆発感が2倍になる</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">📈</div>
+      <div class="tech-name">サビで音数を増やす</div>
+      <div class="tech-desc">Aメロに比べてサビは楽器を2〜3個追加する</div>
+      <div class="tech-how">→ ギター・ストリングスはサビからONにする。Aメロはピアノとベースだけでいい</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🎚</div>
+      <div class="tech-name">コンプレッサー</div>
+      <div class="tech-desc">音を均一にして「プロっぽい」音圧にする</div>
+      <div class="tech-how">→ マスタートラックにAdaptive Limiterを挿す。プリセット「Pop Master」でOK</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🌊</div>
+      <div class="tech-name">ボーカル風メロディー</div>
+      <div class="tech-desc">メロディーを「歌う感じ」で作る</div>
+      <div class="tech-how">→ 音符と音符の間に少し隙間を開ける。繋げすぎるとリードシンセっぽくなる</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">⬆️</div>
+      <div class="tech-name">転調（最大の演出）</div>
+      <div class="tech-desc">大サビ直前に半音上げるだけで感動度が跳ね上がる</div>
+      <div class="tech-how">→ 大サビ以降のリージョンを全選択 → Transposeで+1</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🎶</div>
+      <div class="tech-name">対旋律（カウンターメロディー）</div>
+      <div class="tech-desc">サビでメインメロと別の旋律を裏で鳴らす</div>
+      <div class="tech-how">→ ストリングスやシンセで、メインメロとは違う音程のシンプルなフレーズを追加</div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="sec-title">STEP 06 ― Logic Proでの作業順</div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-label">プロジェクト作成</div><div class="step-title">BPM 125・Cメジャーで開始</div><div class="step-desc">File → New Project → BPM 125に設定。これがJ-POPの「空気感」の基礎になる。</div><div class="step-tip">💡 Cメジャーは黒鍵が出てこないので初心者に最優しいキー</div></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-label">ドラム</div><div class="step-title">DummerトラックでPopスタイルを選ぶ</div><div class="step-desc">Drummer → ジャンル「Pop」→ ドラマーを選ぶ。自動生成されたパターンをそのまま使う。サビのセクションでは「Fill」を増やして盛り上げる。</div><div class="step-tip">💡 手打ちより自動生成の方がリアルに聞こえることが多い</div></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-label">コード打ち込み</div><div class="step-title">ピアノでAメロ・Bメロ・サビのコードを入力</div><div class="step-desc">STEP 03のコード進行をそれぞれのセクションに打ち込む。Aメロ・Bメロは弱く（Velocity 70）、サビは強く（Velocity 100）。</div><div class="step-tip">💡 まずAメロだけ作って、コピーしてBメロ・サビを作ると速い</div></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-label">ベース追加</div><div class="step-title">コードのルート音を各小節の頭に置く</div><div class="step-desc">C→Am→F→G なら C→A→F→G の音を1音ずつ。J-POPのベースは動きすぎないのが正解。</div><div class="step-tip">💡 サビだけ少し動かす（16分音符を混ぜる）と躍動感が出る</div></div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-label">メロディー作成</div><div class="step-title">Cメジャースケールの音だけでメロディーを作る</div><div class="step-desc">使える音：C D E F G A B。サビは高音（G〜C）を中心に、Aメロは低め（C〜G）を中心にすると自然にメリハリが出る。</div><div class="step-tip">💡 「歌えるかどうか」が判断基準。歌えないメロは聴きにくい</div></div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-body"><div class="step-label">サビを豪華にする</div><div class="step-title">ギター・ストリングス・シンセをサビだけONにする</div><div class="step-desc">新しいトラックを追加してサビの小節にだけリージョンを作る。音量はそれぞれ−6〜−8dBで、メロディーの邪魔をしないように。</div><div class="step-tip">💡 楽器が増えた瞬間「うわっサビだ！」ってなるのがJ-POPの快感</div></div></div>
+    <div class="step"><div class="step-num">7</div><div class="step-body"><div class="step-label">大サビ転調</div><div class="step-title">大サビ以降を全選択して半音上げる</div><div class="step-desc">大サビのリージョンを全て選択 → キーボードのoption+上矢印 または Transpose +1。ストリングスも追加して最大の盛り上がりを作る。</div><div class="step-tip">💡 転調後は音域が全体的に上がるのでベースの音が変わることに注意</div></div></div>
+    <div class="step"><div class="step-num">8</div><div class="step-body"><div class="step-label">ミックス</div><div class="step-title">音量バランスを整えてマスタリング</div><div class="step-desc">ドラム:0dB / ベース:−3dB / ピアノ:−6dB / ギター:−6dB / メロディー:−3dB / ストリングス:−8dB。マスタートラックにAdaptive Limiterを挿す。</div><div class="step-tip">💡 メロディーが埋もれたらコンプを弱くするか、他の音量を下げる</div></div></div>
+  </div>
+
+  <!-- スケール -->
+  <div class="sec-title">CHEAT SHEET ― Cメジャースケール音一覧</div>
+  <div class="scale-row">
+    <div class="scale-note root"><div class="scale-note-name">C</div><div class="scale-note-jp">ド</div><div class="scale-note-feel">ホーム・安定</div></div>
+    <div class="scale-note"><div class="scale-note-name">D</div><div class="scale-note-jp">レ</div><div class="scale-note-feel">動き出す</div></div>
+    <div class="scale-note"><div class="scale-note-name">E</div><div class="scale-note-jp">ミ</div><div class="scale-note-feel">明るい</div></div>
+    <div class="scale-note"><div class="scale-note-name">F</div><div class="scale-note-jp">ファ</div><div class="scale-note-feel">感情が動く</div></div>
+    <div class="scale-note"><div class="scale-note-name">G</div><div class="scale-note-jp">ソ</div><div class="scale-note-feel">盛り上がる</div></div>
+    <div class="scale-note"><div class="scale-note-name">A</div><div class="scale-note-jp">ラ</div><div class="scale-note-feel">切ない・青春</div></div>
+    <div class="scale-note"><div class="scale-note-name">B</div><div class="scale-note-jp">シ</div><div class="scale-note-feel">緊張・期待</div></div>
+  </div>
+
+  <!-- チェックリスト -->
+  <div class="sec-title">STEP 07 ― 完成チェックリスト</div>
+  <div class="checklist">
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">BPMを125に設定した</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">キーをCメジャーにした</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">イントロ〜アウトロまで構成を作った</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">DummerでPopドラムを作った</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">Aメロ・Bメロ・サビのコードを打ち込んだ</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">ベースを入れた</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">メロディーを作った（Cメジャースケール内）</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">サビにギター・ストリングスを追加した</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">Bメロ最後でドラムをミュートした（タメ）</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">大サビで半音転調した</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">マスタートラックにAdaptive Limiterを挿した</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">通して聴いて「J-POPっぽい！」を確認した</div></div></div>
+    <div class="check-item" onclick="this.classList.toggle('done')"><div class="check-box"></div><div><div class="check-text">書き出し（File → Bounce）した</div></div></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  J-POP作曲テンプレ for Logic Pro ｜ 中高大学生向け ｜ 思考停止でOK<br>
+  <span style="color:rgba(255,255,255,.1);font-size:.65rem;margin-top:4px;display:block;">シリーズ：アニソン ✓ ｜ LoFi ✓ ｜ J-POP ✓ ｜ 次：EDM / ロック</span>
+</div>
+
+</body>
+</html>
